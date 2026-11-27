@@ -523,6 +523,7 @@ return array(
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLERead' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLERead.php',
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\ChainedBlockStream' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/ChainedBlockStream.php',
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS.php',
+    'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPSTreeNode' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPSTreeNode.php',
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\File' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/File.php',
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\Root' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/Root.php',
     'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\PasswordHasher' => $baseDir . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/PasswordHasher.php',
@@ -949,7 +950,7 @@ return array(
     'GFExcel_VendorHTMLPurifier_VarParser_Native' => $baseDir . '/vendor_prefixed/ezyang/htmlpurifier/library/HTMLPurifier/VarParser/Native.php',
     'GFExcel_VendorHTMLPurifier_Zipper' => $baseDir . '/vendor_prefixed/ezyang/htmlpurifier/library/HTMLPurifier/Zipper.php',
     'PhpToken' => $baseDir . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/PhpToken.php',
-    'Stringable' => $baseDir . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/Stringable.php',
+    'Stringable' => $baseDir . '/vendor_prefixed/myclabs/php-enum/stubs/Stringable.php',
     'UnhandledMatchError' => $baseDir . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/UnhandledMatchError.php',
     'ValueError' => $baseDir . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/ValueError.php',
 );

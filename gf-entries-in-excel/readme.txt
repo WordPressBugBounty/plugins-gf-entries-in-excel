@@ -4,8 +4,8 @@ Donate link: https://www.gravitykit.com/extensions/gravityexport/?utm_source=plu
 Tags: Gravity Forms, GravityForms, Excel, Export, Entries
 Requires at least: 6.5
 Requires PHP: 7.4.0
-Tested up to: 7.1.4
-Stable tag: 2.7.7
+Tested up to: 7.1.5
+Stable tag: 2.7.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,6 +255,10 @@ You can hide a row by adding a hook. Checkout this example:
 3. Or download it from the list via the bulk selector
 
 == Changelog ==
+
+= 2.7.8 on November 26, 2026 =
+
+* Fixed: HTML and Password fields inside a Repeater field exported as empty columns. They are now left out, the same as outside a Repeater.
 
 = 2.7.7 on November 5, 2026 =
 

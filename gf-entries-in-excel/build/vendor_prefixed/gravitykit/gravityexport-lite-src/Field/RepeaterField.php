@@ -49,7 +49,7 @@ class RepeaterField extends SeparableField implements RowsInterface
      */
     public function getColumns()
     {
-        return array_values(array_reduce($this->field->fields, function (array $columns, \GF_Field $field) {
+        return array_values(array_reduce($this->getExportedGfFields(), function (array $columns, \GF_Field $field) {
             return array_merge($columns, $this->transformer->transform($field)->getColumns());
         }, []));
     }
@@ -133,7 +133,34 @@ class RepeaterField extends SeparableField implements RowsInterface
             }
 
             return $field;
-        }, (array) $this->field->fields);
+        }, $this->getExportedGfFields());
+    }
+
+    /**
+     * Returns the repeater's sub-fields that get a column.
+     *
+     * Display-only and HTML fields store nothing, so they are left out. A Section is kept for its own field
+     * class, which adds a column only when Section export is turned on.
+     *
+     * @since 2.7.8
+     *
+     * @return \GF_Field[] The sub-fields.
+     */
+    private function getExportedGfFields(): array
+    {
+        return array_values(array_filter((array) $this->field->fields, static function ($field): bool {
+            if (!$field instanceof \GF_Field) {
+                return false;
+            }
+
+            $type = $field->type ?? '';
+
+            if ('html' === $type) {
+                return false;
+            }
+
+            return 'section' === $type || !($field->displayOnly ?? false);
+        }));
     }
 
     /**

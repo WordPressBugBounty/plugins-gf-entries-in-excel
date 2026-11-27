@@ -538,6 +538,7 @@ class ComposerStaticInit8a3113eff0abda7adeafeedbc910eb72
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLERead' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLERead.php',
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\ChainedBlockStream' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/ChainedBlockStream.php',
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS.php',
+        'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPSTreeNode' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPSTreeNode.php',
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\File' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/File.php',
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\Root' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/Root.php',
         'GFExcel\\Vendor\\PhpOffice\\PhpSpreadsheet\\Shared\\PasswordHasher' => __DIR__ . '/../..' . '/vendor_prefixed/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/PasswordHasher.php',
@@ -964,7 +965,7 @@ class ComposerStaticInit8a3113eff0abda7adeafeedbc910eb72
         'GFExcel_VendorHTMLPurifier_VarParser_Native' => __DIR__ . '/../..' . '/vendor_prefixed/ezyang/htmlpurifier/library/HTMLPurifier/VarParser/Native.php',
         'GFExcel_VendorHTMLPurifier_Zipper' => __DIR__ . '/../..' . '/vendor_prefixed/ezyang/htmlpurifier/library/HTMLPurifier/Zipper.php',
         'PhpToken' => __DIR__ . '/../..' . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/PhpToken.php',
-        'Stringable' => __DIR__ . '/../..' . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/Stringable.php',
+        'Stringable' => __DIR__ . '/../..' . '/vendor_prefixed/myclabs/php-enum/stubs/Stringable.php',
         'UnhandledMatchError' => __DIR__ . '/../..' . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/UnhandledMatchError.php',
         'ValueError' => __DIR__ . '/../..' . '/vendor_prefixed/symfony/polyfill-php80/Resources/stubs/ValueError.php',
     );

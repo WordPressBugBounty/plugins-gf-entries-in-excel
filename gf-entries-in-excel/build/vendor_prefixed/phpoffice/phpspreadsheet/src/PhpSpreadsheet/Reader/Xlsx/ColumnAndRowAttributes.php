@@ -10,6 +10,7 @@ namespace GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Cell\AddressRange;
 use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Reader\DefaultReadFilter;
+use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
 use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 use GFExcel\Vendor\PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use SimpleXMLElement;
@@ -147,15 +148,14 @@ class ColumnAndRowAttributes extends BaseParserClass
             /** @scrutinizer ignore-call */
             $column = $columnx->attributes();
             if ($column !== null) {
-                $startColumn = Coordinate::stringFromColumnIndex((int) $column['min']);
-                $endColumn = Coordinate::stringFromColumnIndex((int) $column['max']);
-                ++$endColumn;
-                for ($columnAddress = $startColumn; $columnAddress !== $endColumn; ++$columnAddress) {
+                $minCol = max((int) $column['min'], 1);
+                $maxCol = min((int) $column['max'], AddressRange::MAX_COLUMN_INT);
+                if ($minCol > $maxCol) {
+                    throw new ReaderException('min col > max col');
+                }
+                for ($col = $minCol; $col <= $maxCol; ++$col) {
+                    $columnAddress = Coordinate::stringFromColumnIndex($col);
                     $columnAttributes[$columnAddress] = $this->readColumnRangeAttributes($column, $readDataOnly);
-
-                    if ((int) ($column['max']) == 16384) {
-                        break;
-                    }
                 }
             }
         }
