@@ -9,6 +9,13 @@ use GFExcel\Addon\GravityExportAddon;
  * Forms repository for Gravity Forms' forms.
  */
 class FormsRepository {
+	/**
+	 * The form setting that writes the export so GravityImport reads each value back exactly.
+	 *
+	 * @since 2.8.0
+	 */
+	public const IMPORTABLE_KEY = 'repeater_importable';
+
 	/** @var array|false */
 	private $form;
 
@@ -161,6 +168,32 @@ class FormsRepository {
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Whether the export is written so GravityImport reads each value back exactly.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return bool
+	 */
+	public function isImportable(): bool {
+		$form_id = (int) \rgar( $this->getForm(), 'id', 0 );
+		$setting = (bool) $this->addon->get_feed_meta_field( self::IMPORTABLE_KEY, $form_id, false );
+
+		/**
+		 * Modifies whether a form's export is written so GravityImport reads each value back exactly.
+		 *
+		 * When on, a backslash goes before separators and backslashes inside Repeater cells, empty name and address
+		 * parts inside a Repeater keep their lines, and in CSV files a value's own quote before `=`, `+`, `-` or `@`
+		 * gets one more quote. Defaults to the form's "Make the file importable" setting.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool $importable Whether the export is importable. Default: the form's setting, off.
+		 * @param int  $form_id    The form ID.
+		 */
+		return (bool) gf_apply_filters( [ 'gk/gravityexport/export/importable', $form_id ], $setting, $form_id );
 	}
 
 	/**

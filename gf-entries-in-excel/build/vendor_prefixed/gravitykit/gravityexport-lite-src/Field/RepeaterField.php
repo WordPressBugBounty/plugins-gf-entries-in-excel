@@ -46,12 +46,15 @@ class RepeaterField extends SeparableField implements RowsInterface
      * @inheritdoc
      * Maps all subfields `getColumns` calls to the repeater subfields.
      * @since 1.7.0
+     * @since 2.8.0 A sub-field with several inputs or columns names itself in each header, such as "Name (First)".
      */
     public function getColumns()
     {
-        return array_values(array_reduce($this->getExportedGfFields(), function (array $columns, \GF_Field $field) {
-            return array_merge($columns, $this->transformer->transform($field)->getColumns());
-        }, []));
+        $columns = array_map(static function (FieldInterface $field): array {
+            return $field->getColumns();
+        }, $this->getSubFields());
+
+        return array_values(array_merge([], ...$columns));
     }
 
     /**
@@ -77,7 +80,9 @@ class RepeaterField extends SeparableField implements RowsInterface
      *
      * @param array|null $entry The entry, or a row of the parent repeater.
      *
-     * @return array<int, array{cell: BaseValue, filled: bool}>[] The rows.
+     * @return array<int, array{cell: BaseValue, filled: bool, value?: bool}>[] The rows; `value` marks a
+     *                                                                       sub-field's own value, not a nested
+     *                                                                       repeater's joined cell.
      */
     private function getRowParts(?array $entry): array
     {
@@ -107,7 +112,7 @@ class RepeaterField extends SeparableField implements RowsInterface
                 }
 
                 foreach ($this->fitCells($field->getCells($item), count($field->getColumns())) as $cell) {
-                    $row[] = ['cell' => $cell, 'filled' => '' !== (string) $cell->getValue()];
+                    $row[] = ['cell' => $cell, 'filled' => '' !== (string) $cell->getValue(), 'value' => true];
                 }
             }
 
@@ -121,6 +126,8 @@ class RepeaterField extends SeparableField implements RowsInterface
      * Returns the transformers for the repeater's sub-fields.
      *
      * @since 2.7.6
+     * @since 2.8.0 Sub-fields are told they sit in a repeater, so their input headers name the field, and whether
+     *            its cells are importable.
      *
      * @return FieldInterface[] The sub-field transformers.
      */
@@ -130,6 +137,12 @@ class RepeaterField extends SeparableField implements RowsInterface
             $field = $this->transformer->transform($gf_field);
             if ($field instanceof self) {
                 $field->depth = $this->depth + 1;
+            } elseif ($field instanceof AbstractField) {
+                $field->inRepeater = true;
+            }
+
+            if ($field instanceof SeparableField) {
+                $field->importable = $this->isImportable();
             }
 
             return $field;
@@ -193,7 +206,7 @@ class RepeaterField extends SeparableField implements RowsInterface
      *
      * @since 2.7.6
      *
-     * @param array<int, array{cell: BaseValue, filled: bool}>[] $rows The rows from {@see getRowParts()}.
+     * @param array<int, array{cell: BaseValue, filled: bool, value?: bool}>[] $rows The rows from {@see getRowParts()}.
      *
      * @return array{cell: BaseValue, filled: bool}[] One part per column.
      */
@@ -206,6 +219,35 @@ class RepeaterField extends SeparableField implements RowsInterface
             }
         }
 
+        $glue = $this->getGlue();
+
+        return array_map(function (array $parts) use ($glue): array {
+            $filled = in_array(true, array_column($parts, 'filled'), true);
+
+            // Keep empty values so the Nth value in every column belongs to the same row.
+            $value = $filled ? implode($glue, array_map(function (array $part) use ($glue): string {
+                $value = (string) $part['cell']->getValue();
+
+                return !empty($part['value']) && $this->escapes($glue) ? $this->escape($value) : $value;
+            }, $parts)) : '';
+
+            if ($this->depth > 1) {
+                $value = '[' . $value . ']';
+            }
+
+            return ['cell' => $this->wrap([$value])[0], 'filled' => $filled];
+        }, $columns);
+    }
+
+    /**
+     * Returns the separator between this Repeater's values in one export cell.
+     *
+     * @since 2.8.0
+     *
+     * @return string The separator.
+     */
+    private function getGlue(): string
+    {
         /**
          * Modifies the separator between a Repeater field's values in one export cell.
          *
@@ -222,26 +264,58 @@ class RepeaterField extends SeparableField implements RowsInterface
          * @param string $glue The separator: `"\n---\n"` for a Repeater on the form, a comma and a space for a
          *                     Repeater inside another Repeater.
          */
-        $glue = gf_apply_filters([
+        return gf_apply_filters([
             'gfexcel_field_repeater_implode',
             $this->field->formId,
             $this->field->id,
-        ], $this->depth > 0 ? ', ' : "\n---\n");
+        ], $this->getDefaultGlue());
+    }
 
-        return array_map(function (array $parts) use ($glue): array {
-            $filled = in_array(true, array_column($parts, 'filled'), true);
+    /**
+     * Returns the separator a Repeater at this depth uses between its values when the filter does not change it.
+     *
+     * @since 2.8.0
+     *
+     * @return string A line holding `---` on the form, a comma and a space inside another Repeater.
+     */
+    private function getDefaultGlue(): string
+    {
+        return $this->depth > 0 ? ', ' : "\n---\n";
+    }
 
-            // Keep empty values so the Nth value in every column belongs to the same row.
-            $value = $filled ? implode($glue, array_map(static function (array $part): string {
-                return (string) $part['cell']->getValue();
-            }, $parts)) : '';
+    /**
+     * Whether values are escaped: only for an importable form, and only with the default separator, since an
+     * import cannot read a custom one.
+     *
+     * @since 2.8.0
+     *
+     * @param string $glue The separator in use.
+     *
+     * @return bool
+     */
+    private function escapes(string $glue): bool
+    {
+        return $glue === $this->getDefaultGlue() && $this->isImportable();
+    }
 
-            if ($this->depth > 1) {
-                $value = '[' . $value . ']';
-            }
+    /**
+     * Escapes a value so a separator inside it is not read as one: a backslash becomes `\\`, a line holding
+     * only `---` becomes `\---`, and inside a nested Repeater `, ` becomes `\, `.
+     *
+     * @since 2.8.0
+     *
+     * @param string $value The value.
+     *
+     * @return string The escaped value.
+     */
+    private function escape(string $value): string
+    {
+        $value = str_replace('\\', '\\\\', $value);
 
-            return ['cell' => $this->wrap([$value])[0], 'filled' => $filled];
-        }, $columns);
+        // Any of \r\n, \n or \r ends a line, as an import reads it.
+        $value = (string) preg_replace('/(?:^|(?<=[\r\n]))---(?=[\r\n]|$)/D', '\\---', $value);
+
+        return $this->depth > 0 ? str_replace(', ', '\\, ', $value) : $value;
     }
 
     /**
@@ -255,7 +329,20 @@ class RepeaterField extends SeparableField implements RowsInterface
         $rows = $this->getRowParts($entry);
 
         if (1 === count($rows)) {
-            return array_column($rows[0], 'cell');
+            // A single row keeps each value's own cell, so numbers and prices keep their type; text that
+            // holds a separator is escaped as in a joined cell.
+            $escape = $this->escapes($this->getGlue());
+
+            return array_map(function (array $part) use ($escape) {
+                $value = $part['cell']->getValue();
+
+                if (!$escape || empty($part['value']) || !is_string($value) || $this->escape($value) === $value) {
+                    return $part['cell'];
+                }
+
+                // The sub-field's own cell keeps its field, type and filters.
+                return $part['cell']->withValue($this->escape($value));
+            }, $rows[0]);
         }
 
         return array_column($this->joinColumns($rows), 'cell');

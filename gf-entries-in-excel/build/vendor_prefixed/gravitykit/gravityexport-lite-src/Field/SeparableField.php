@@ -3,6 +3,7 @@
 namespace GFExcel\Field;
 
 use GFExcel\Addon\GravityExportAddon;
+use GFExcel\Repository\FormsRepository;
 use GFExcel\Values\BaseValue;
 
 /**
@@ -12,6 +13,15 @@ use GFExcel\Values\BaseValue;
 class SeparableField extends BaseField {
 	/** @var string */
 	public const SETTING_KEY = 'field_separation_enabled';
+
+	/**
+	 * Whether Repeater cells are importable; null until read. A Repeater passes its own to its sub-fields.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @var bool|null
+	 */
+	protected $importable;
 
 	/**
 	 * @inheritdoc
@@ -44,7 +54,12 @@ class SeparableField extends BaseField {
 			return $this->wrap( $fields );
 		}
 
-		$value = $this->filter_value( implode( $this->getCombinedFieldsSeparator(), array_filter( $fields ) ), $entry );
+		// In an importable Repeater cell every shown part keeps its line, so an import can tell which part is empty.
+		$has_value = array_filter( $fields, static function ( $field ): bool {
+			return '' !== (string) $field;
+		} );
+		$parts     = $this->inRepeater && $has_value && $this->isImportable() ? $fields : array_filter( $fields );
+		$value     = $this->filter_value( implode( $this->getCombinedFieldsSeparator(), $parts ), $entry );
 
 		return $this->wrap( [ $value ] );
 	}
@@ -97,6 +112,21 @@ class SeparableField extends BaseField {
 	}
 
 	/**
+	 * Whether Repeater cells are written so an import reads each value back exactly.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return bool
+	 */
+	protected function isImportable(): bool {
+		if ( null === $this->importable ) {
+			$this->importable = ( new FormsRepository( $this->field->formId ) )->isImportable();
+		}
+
+		return $this->importable;
+	}
+
+	/**
 	 * Whether we should use separated fields.
 	 * @return bool Whether we should use separated fields.
 	 */
@@ -118,12 +148,12 @@ class SeparableField extends BaseField {
 	protected function getSeparatedColumns() {
 		return array_reduce( $this->getVisibleSubfields(), function ( $carry, $field ) {
 			$field_id           = (string) $field['id'];
-			$carry[ $field_id ] = gf_apply_filters( [
+			$carry[ $field_id ] = $this->getInputHeader( (string) gf_apply_filters( [
 				'gfexcel_field_label',
 				$this->field->get_input_type(),
 				$this->field->formId,
 				$this->field->id
-			], $this->getSubLabel( $field ), $this->field );
+			], $this->getSubLabel( $field ), $this->field ) );
 
 			return $carry;
 		}, [] );

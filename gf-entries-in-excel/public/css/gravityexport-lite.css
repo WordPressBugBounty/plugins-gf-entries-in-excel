@@ -402,3 +402,8 @@ fieldset.gk-gravityexport-download-file .gform-settings-panel__content {
 .wp-core-ui .button .dashicons.dashicons-clipboard {
     line-height: 1;
 }
+
+/* Space the settings apart, so a checkbox reads as part of its own heading. */
+.gform-settings-panel__content > .gform-settings-field:not(:last-child) {
+    margin-bottom: 1.5rem;
+}

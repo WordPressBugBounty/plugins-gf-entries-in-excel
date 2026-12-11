@@ -114,6 +114,7 @@ class ComposerStaticInit8a3113eff0abda7adeafeedbc910eb72
         'GFExcel\\Shortcode\\DownloadUrl' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Shortcode/DownloadUrl.php',
         'GFExcel\\Template\\TemplateAware' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Template/TemplateAware.php',
         'GFExcel\\Template\\TemplateAwareInterface' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Template/TemplateAwareInterface.php',
+        'GFExcel\\Transformer\\ColumnHeaders' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/ColumnHeaders.php',
         'GFExcel\\Transformer\\Combiner' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/Combiner.php',
         'GFExcel\\Transformer\\CombinerInterface' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/CombinerInterface.php',
         'GFExcel\\Transformer\\Transformer' => __DIR__ . '/../..' . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/Transformer.php',

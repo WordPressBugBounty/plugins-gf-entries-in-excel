@@ -210,6 +210,22 @@ abstract class BaseValue {
 	}
 
 	/**
+	 * Returns a copy of this value object with another value, keeping its type, style and link.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed $value The new value.
+	 *
+	 * @return static The copy.
+	 */
+	public function withValue( $value ): self {
+		$copy        = clone $this;
+		$copy->value = $value;
+
+		return $copy;
+	}
+
+	/**
 	 * Returns whether this value is numeric.
 	 * @since 1.3.0
 	 * @return bool Whether this value object is numeric.

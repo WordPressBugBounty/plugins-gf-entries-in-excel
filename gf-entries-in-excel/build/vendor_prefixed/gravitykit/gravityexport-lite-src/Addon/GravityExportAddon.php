@@ -27,6 +27,7 @@ use GFExcel\GravityForms\Field\SortFields;
 use GFExcel\Renderer\AbstractPHPExcelRenderer;
 use GFExcel\Renderer\PHPExcelMultisheetRenderer;
 use GFExcel\Repository\FieldsRepository;
+use GFExcel\Repository\FormsRepository;
 use GFExcel\Routing\Router;
 use Gravity_Forms\Gravity_Forms\Settings\Fields;
 use Gravity_Forms\Gravity_Forms\Settings\Settings;
@@ -475,10 +476,24 @@ final class GravityExportAddon extends \GFFeedAddOn implements AddonInterface, A
 							],
 						],
 						[
-							'label'   => esc_html__( 'Attach Single Entry to Notification', 'gk-gravityexport-lite' ),
-							'type'    => 'select',
-							'name'    => 'attachment_notification',
-							'choices' => $this->getNotifications(),
+							'name'        => FormsRepository::IMPORTABLE_KEY,
+							'label'       => esc_html__( 'Files for GravityImport', 'gk-gravityexport-lite' ),
+							'description' => esc_html__( 'Turn this on for files you will import back with GravityImport. Repeater rows, with any empty name or address parts inside them, and values that start with a quote before =, +, - or @ then import as they were exported.', 'gk-gravityexport-lite' ),
+							'type'        => 'checkbox',
+							'choices'     => [
+								[
+									'name'  => FormsRepository::IMPORTABLE_KEY,
+									'label' => esc_html__( 'Make the file importable', 'gk-gravityexport-lite' ),
+									'value' => '1',
+								],
+							],
+						],
+						[
+							'label'       => esc_html__( 'Attach Single Entry to Notification', 'gk-gravityexport-lite' ),
+							'description' => esc_html__( 'Everyone who receives the selected notification gets the export file, including any CC and BCC addresses. To send the file only to some people, create a separate notification for them and select it here.', 'gk-gravityexport-lite' ),
+							'type'        => 'select',
+							'name'        => 'attachment_notification',
+							'choices'     => $this->getNotifications(),
 						],
 						[
 							'name'          => 'is_transposed',

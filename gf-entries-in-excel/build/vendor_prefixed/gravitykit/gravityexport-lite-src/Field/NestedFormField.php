@@ -3,6 +3,7 @@
 namespace GFExcel\Field;
 
 use GFExcel\GFExcel;
+use GFExcel\Transformer\ColumnHeaders;
 use GFExcel\Transformer\Transformer;
 use GFExcel\Transformer\TransformerAwareInterface;
 use GFExport;
@@ -67,12 +68,9 @@ class NestedFormField extends SeparableField implements RowsInterface, Transform
 	 * Overwritten to retrieve the columns from the nested form.
 	 *
 	 * @since 1.10
+	 * @since 2.8.0 A column from a Repeater in the nested form gets a number when another of its columns has the same header.
 	 */
 	protected function getSeparatedColumns(): array {
-		$columns = array_map( static function ( FieldInterface $field ): array {
-			return $field->getColumns();
-		}, array_values( $this->getNestedFields() ) );
-
 		return array_map(
 			function ( $column ): string {
 				return
@@ -91,7 +89,7 @@ class NestedFormField extends SeparableField implements RowsInterface, Transform
 						$this->field
 					);
 			},
-			array_merge( [], ...$columns )
+			ColumnHeaders::fromFields( array_values( $this->getNestedFields() ) )
 		);
 	}
 

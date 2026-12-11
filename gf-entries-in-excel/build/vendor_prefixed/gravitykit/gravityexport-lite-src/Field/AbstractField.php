@@ -18,6 +18,13 @@ abstract class AbstractField implements FieldInterface {
 	protected $field;
 
 	/**
+	 * Whether the field sits inside a Repeater, where the headers of its inputs also name the field.
+	 * @since 2.8.0
+	 * @var bool
+	 */
+	protected $inRepeater = false;
+
+	/**
 	 * AbstractField constructor.
 	 * @since 1.0.0
 	 *
@@ -43,9 +50,48 @@ abstract class AbstractField implements FieldInterface {
 			$this->field->get_input_type(),
 			$this->field->formId,
 			$this->field->id
-		], $this->field->get_field_label( ! $this->useAdminLabels(), '' ), $this->field );
+		], $this->getFieldLabel(), $this->field );
 
 		return $this->wrap( [ $label ], true );
+	}
+
+	/**
+	 * Returns the field label, or the admin label when the export uses admin labels, as plain text.
+	 * @since 2.8.0
+	 * @return string
+	 */
+	protected function getFieldLabel(): string {
+		// Gravity Forms returns some labels already escaped for HTML, such as a Product's.
+		return html_entity_decode( (string) $this->field->get_field_label( ! $this->useAdminLabels(), '' ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
+	 * Returns the header for one of the field's inputs or columns.
+	 *
+	 * Inside a Repeater the header also names the field, such as "Name (First)", so two fields in the same
+	 * Repeater with inputs of the same label get different headers.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $label The input or column label.
+	 *
+	 * @return string The header.
+	 */
+	protected function getInputHeader( string $label ): string {
+		$field_label = $this->getFieldLabel();
+
+		if ( ! $this->inRepeater || '' === trim( $field_label ) ) {
+			return $label;
+		}
+
+		return strtr(
+			/* translators: placeholders in [brackets] are replaced and must not be translated. */
+			__( '[field] ([input])', 'gk-gravityexport-lite' ),
+			[
+				'[field]' => $field_label,
+				'[input]' => $label,
+			]
+		);
 	}
 
 	/**

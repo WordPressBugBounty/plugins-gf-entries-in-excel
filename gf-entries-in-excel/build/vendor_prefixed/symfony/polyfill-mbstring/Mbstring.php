@@ -976,6 +976,12 @@ final class Mbstring
             return false;
         }
 
+        $paddingRequired = $length - self::mb_strlen($string, $encoding);
+
+        if ($paddingRequired < 1) {
+            return $string;
+        }
+
         if (0 >= $padStringLength = self::mb_strlen($pad_string, $encoding)) {
             if (\PHP_VERSION_ID < 80000) {
                 trigger_error('mb_str_pad(): Argument #3 ($pad_string) must be a non-empty string', \E_USER_WARNING);
@@ -983,7 +989,7 @@ final class Mbstring
                 return false;
             }
 
-            throw new \ValueError('mb_str_pad(): Argument #3 ($pad_string) must be a non-empty string');
+            throw new \ValueError(\PHP_VERSION_ID >= 80400 ? 'mb_str_pad(): Argument #3 ($pad_string) must not be empty' : 'mb_str_pad(): Argument #3 ($pad_string) must be a non-empty string');
         }
 
         if (!\in_array($pad_type, [\STR_PAD_RIGHT, \STR_PAD_LEFT, \STR_PAD_BOTH], true)) {
@@ -994,12 +1000,6 @@ final class Mbstring
             }
 
             throw new \ValueError('mb_str_pad(): Argument #4 ($pad_type) must be STR_PAD_LEFT, STR_PAD_RIGHT, or STR_PAD_BOTH');
-        }
-
-        $paddingRequired = $length - self::mb_strlen($string, $encoding);
-
-        if ($paddingRequired < 1) {
-            return $string;
         }
 
         switch ($pad_type) {

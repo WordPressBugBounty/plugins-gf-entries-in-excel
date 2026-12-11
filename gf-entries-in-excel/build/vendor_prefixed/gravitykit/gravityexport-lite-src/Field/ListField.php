@@ -39,12 +39,12 @@ class ListField extends BaseField implements RowsInterface {
 
 			//Multiple columns, so lets get their names, and return multiple columns.
 			$this->columns = array_map( function ( $choice ) {
-				return gf_apply_filters( [
+				return $this->getInputHeader( (string) gf_apply_filters( [
 					'gfexcel_field_label',
 					$this->field->get_input_type(),
 					$this->field->formId,
 					$this->field->id
-				], $choice['value'], $this->field );
+				], $choice['value'], $this->field ) );
 			}, (array) $this->field['choices'] );
 		}
 
@@ -91,11 +91,10 @@ class ListField extends BaseField implements RowsInterface {
 				}, $columns ) );
 			} else {
 				foreach ( $result as $row ) {
-					$result = [];
-					foreach ( $columns as $column ) {
-						$result[ $column ] = $row[ $column ] ?? null;
-					}
-					yield $this->wrap( array_values( $result ) );
+					// One cell per column, also when two columns share a label, so no cell moves under the next header.
+					yield $this->wrap( array_map( static function ( $column ) use ( $row ) {
+						return $row[ $column ] ?? null;
+					}, $columns ) );
 				}
 			}
 		}

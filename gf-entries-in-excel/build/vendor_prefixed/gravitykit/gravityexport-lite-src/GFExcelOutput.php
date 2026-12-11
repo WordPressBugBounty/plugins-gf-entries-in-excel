@@ -2,12 +2,14 @@
 
 namespace GFExcel;
 
+use GF_Field;
 use GF_Query;
 use GF_Query_Column;
 use GFExcel\Field\FieldInterface;
 use GFExcel\Repository\FieldsRepository;
 use GFExcel\Repository\FormsRepository;
 use GFExcel\Renderer\RendererInterface;
+use GFExcel\Transformer\ColumnHeaders;
 use GFExcel\Transformer\CombinerInterface;
 use GFExcel\Transformer\Transformer;
 use GFExcel\Values\BaseValue;
@@ -71,6 +73,13 @@ class GFExcelOutput
     private $columns = [];
 
     /**
+     * The columns that come from a Repeater.
+     * @since 2.8.0
+     * @var BaseValue[]
+     */
+    private $repeater_columns = [];
+
+    /**
      * Micro cache for the field repository.
      * @var FieldsRepository|null
      */
@@ -105,7 +114,7 @@ class GFExcelOutput
     /**
      * Get the Gravity Forms fields for the form.
      * @since 1.0.0
-     * @return \GF_Field[] The fields.
+     * @return GF_Field[] The fields.
      */
     public function getFields(): array
     {
@@ -153,11 +162,12 @@ class GFExcelOutput
 
     /**
      * Retrieve the set columns, but it can be filtered.
+     * @since 2.8.0 After the filter, a column from a Repeater gets a number when another column has its header.
      * @return BaseValue[]
      */
     public function getColumns()
     {
-        return gf_apply_filters(
+        $columns = gf_apply_filters(
             [
                 'gfexcel_output_columns',
                 $this->form_id,
@@ -165,18 +175,24 @@ class GFExcelOutput
             $this->columns,
             $this->form_id
         );
+
+        // Numbered after the filter, so a column it removes, such as an empty one, does not leave "Role 2" alone.
+        return ColumnHeaders::number((array) $columns, $this->repeater_columns);
     }
 
     /**
      * Add all columns a field needs to the array in order.
+     * @since 2.8.0 Also keeps the columns that come from a Repeater, which {@see getColumns()} numbers.
      * @return $this
      */
     private function setColumns()
     {
-        $fields = $this->getFields();
-        foreach ($fields as $field) {
-            $this->addColumns($this->getFieldColumns($field));
-        }
+        [$this->columns, $this->repeater_columns] = ColumnHeaders::collect(array_map(
+            function (GF_Field $field): FieldInterface {
+                return $this->transformer->transform($field);
+            },
+            $this->getFields()
+        ));
 
         return $this;
     }
@@ -214,37 +230,13 @@ class GFExcelOutput
 	}
 
     /**
-     * Add multiple columns at once
-     * @param array $columns
-     * @internal
-     */
-    private function addColumns(array $columns)
-    {
-        foreach ($columns as $column) {
-            $this->columns[] = $column;
-        }
-    }
-
-    /**
-     * @param \GF_Field $field
-     * @return BaseValue[]
-     */
-    private function getFieldColumns(\GF_Field $field)
-    {
-        $fieldClass = $this->transformer->transform($field);
-        return array_filter($fieldClass->getColumns(), function ($column) {
-            return $column instanceof BaseValue; // @phpstan-ignore instanceof.alwaysTrue
-        });
-    }
-
-    /**
      * Retrieves al rows for a form, and fills every column with the data.
      * @return $this
      */
     private function setRows()
     {
         foreach ($this->getEntries() as $entry) {
-            $this->combiner->parseEntry(array_map(function (\GF_Field $field): FieldInterface {
+            $this->combiner->parseEntry(array_map(function (GF_Field $field): FieldInterface {
                 return $this->transformer->transform($field);
             }, $this->getFields()), $entry);
         }

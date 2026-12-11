@@ -4,8 +4,8 @@ Donate link: https://www.gravitykit.com/extensions/gravityexport/?utm_source=plu
 Tags: Gravity Forms, GravityForms, Excel, Export, Entries
 Requires at least: 6.5
 Requires PHP: 7.4.0
-Tested up to: 7.1.5
-Stable tag: 2.7.8
+Tested up to: 7.2
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,6 +255,17 @@ You can hide a row by adding a hook. Checkout this example:
 3. Or download it from the list via the bulk selector
 
 == Changelog ==
+
+= 2.8.0 on December 10, 2026 =
+
+* Added: A "Make the file importable" form setting, under General Settings in the form's GravityExport settings, for files you plan to import with GravityImport. When it is on, a line holding only `---` inside a Repeater field's value is written as `\---`, a comma and a space inside a nested Repeater's value (such as "C, C++") as `\, `, and a backslash as `\\`, and a Name, Address or other field with several parts inside a Repeater keeps an empty line for each empty part. In CSV files, a value that itself starts with a quote before `=`, `+`, `-` or `@`, such as `'-abc`, in any column gets one more quote, so it is not mistaken for the quote the export puts in front of formulas. It is off by default, so existing exports do not change.
+* Improved: The "Attach Single Entry to Notification" setting now explains that everyone who receives the selected notification gets the file, including any CC and BCC addresses, and how to send the file only to some people.
+* Fixed: Fields inside a Repeater field could export columns with the same header, such as two "City" columns for two Address fields with "Multiple Columns" turned on. Columns of a Name, Address, Product or List field inside a Repeater now also name their field, such as "Home Address (City)". When a column from a Repeater would still repeat another column's header, from the same Repeater or another Repeater, it gets a number, such as "Name (First) 2". When it shares a header with a field on the form, the form field keeps the header and the Repeater column gets the number, even if the Repeater comes first. Columns outside a Repeater keep their headers. The `gfexcel_field_label` filter still receives the column's own label, such as "City".
+* Fixed: In a List field with two columns of the same name, the values of the columns after them moved one column to the left in exports.
+* Fixed: A Product field's column header showed HTML codes in place of characters such as an apostrophe or "&", such as "Kid&amp;#039;s Ticket".
+
+__Developer Updates:__
+* Added: `gk/gravityexport/export/importable` filter to turn the "Make the file importable" setting on or off for a form.
 
 = 2.7.8 on November 26, 2026 =
 

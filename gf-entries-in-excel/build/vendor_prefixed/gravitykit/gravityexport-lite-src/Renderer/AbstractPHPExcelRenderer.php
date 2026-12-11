@@ -9,6 +9,7 @@ namespace GFExcel\Renderer;
 
 use GFExcel\Exception\Exception as GFExcelException;
 use GFExcel\GFExcel;
+use GFExcel\Repository\FormsRepository;
 use GFExcel\Values\BaseValue;
 use GFExcel\Values\NumericValue;
 use GFForms;
@@ -603,7 +604,8 @@ abstract class AbstractPHPExcelRenderer extends AbstractRenderer implements Rend
 			$objWriter->setEnclosure( '"' );
 		}
 
-		$worksheet = $this->spreadsheet->getSheet( $objWriter->getSheetIndex() );
+		$worksheet  = $this->spreadsheet->getSheet( $objWriter->getSheetIndex() );
+		$importable = $this->isImportable();
 
 		foreach ( $worksheet->getCellCollection()->getCoordinates() as $coordinate ) {
 			$cell  = $worksheet->getCell( $coordinate );
@@ -618,7 +620,7 @@ abstract class AbstractPHPExcelRenderer extends AbstractRenderer implements Rend
 				continue;
 			}
 
-			$escaped = self::escapeCsvValue( $value );
+			$escaped = self::escapeCsvValue( $value, $importable );
 
 			if ( $escaped === $value ) {
 				continue;
@@ -629,15 +631,30 @@ abstract class AbstractPHPExcelRenderer extends AbstractRenderer implements Rend
 	}
 
 	/**
+	 * Whether the form's export is written so GravityImport reads each value back exactly.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return bool
+	 */
+	protected function isImportable(): bool {
+		return ( new FormsRepository( (int) \rgar( $this->form, 'id', 0 ) ) )->isImportable();
+	}
+
+	/**
 	 * Returns a CSV value with a single quote in front when a spreadsheet app would run it as a formula.
 	 *
 	 * @since TBD
 	 *
-	 * @param string $value The cell value.
+	 * @since 2.8.0 Added the `$importable` parameter.
+	 *
+	 * @param string $value      The cell value.
+	 * @param bool   $importable Whether a value's own quotes before a formula character get one more, so an import
+	 *                           that removes the guard quote gives the value back.
 	 *
 	 * @return string The value, with a single quote in front when it starts like a formula.
 	 */
-	public static function escapeCsvValue( string $value ): string {
+	public static function escapeCsvValue( string $value, bool $importable = false ): string {
 		// LibreOffice ignores NUL bytes, so a leading one must not hide the first character.
 		$trimmed = ltrim( $value, " \0" );
 
@@ -646,8 +663,20 @@ abstract class AbstractPHPExcelRenderer extends AbstractRenderer implements Rend
 			return $value;
 		}
 
+		// A value that already starts with quotes before a formula character gets one more, so an import that
+		// removes the guard quote gives back the value's own. One pass, so a long run of quotes costs nothing.
+		$start = $importable ? strspn( $trimmed, "' \0" ) : 0;
+
+		if ( $start > 0 && "'" !== $trimmed[0] ) {
+			$start = 0;
+		}
+
+		if ( $start >= strlen( $trimmed ) || ( $start > 0 && is_numeric( trim( substr( $trimmed, $start ) ) ) ) ) {
+			return $value;
+		}
+
 		// PhpSpreadsheet stores a carriage return as a line feed, so both are listed.
-		if ( ! in_array( $trimmed[0], [ '=', '+', '-', '@', "\t", "\r", "\n" ], true ) ) {
+		if ( ! in_array( $trimmed[ $start ], [ '=', '+', '-', '@', "\t", "\r", "\n" ], true ) ) {
 			return $value;
 		}
 

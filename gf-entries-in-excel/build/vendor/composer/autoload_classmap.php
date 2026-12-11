@@ -99,6 +99,7 @@ return array(
     'GFExcel\\Shortcode\\DownloadUrl' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Shortcode/DownloadUrl.php',
     'GFExcel\\Template\\TemplateAware' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Template/TemplateAware.php',
     'GFExcel\\Template\\TemplateAwareInterface' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Template/TemplateAwareInterface.php',
+    'GFExcel\\Transformer\\ColumnHeaders' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/ColumnHeaders.php',
     'GFExcel\\Transformer\\Combiner' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/Combiner.php',
     'GFExcel\\Transformer\\CombinerInterface' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/CombinerInterface.php',
     'GFExcel\\Transformer\\Transformer' => $baseDir . '/vendor_prefixed/gravitykit/gravityexport-lite-src/Transformer/Transformer.php',
